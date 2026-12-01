@@ -633,12 +633,15 @@ const WHATSAPP = "523334557313";
 const INVITADOS = {
   "ibarra-gonzalez": ["Familia Ibarra González", 2],
   "gonzalez-de-anda": ["Familia González De Anda", 2],
+  "goretti": ["Querida Goretti", 2, "Goretti"],
 };
 const limpiar = s => decodeURIComponent(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const clave = limpiar((location.hash || "").replace(/^#/, ""));
 const inv = INVITADOS[clave];
 const NOMBRE = inv ? inv[0] : "";
 const LUGARES = inv ? inv[1] : (clave === "dos" ? 2 : 1);
+const FIRMA = inv ? (inv[2] || inv[0]) : "";   // nombre con el que firma la confirmación
+const FAMILIA = /^familia /i.test(FIRMA);
 const PLURAL = LUGARES > 1;
 
 document.getElementById("lugares-num").textContent = LUGARES;
@@ -659,7 +662,7 @@ if (PLURAL) {
   document.getElementById("nombre-label").textContent = "Sus nombres";
   inNombre.placeholder = "Ej. Ana y Luis";
 }
-if (NOMBRE) inNombre.value = NOMBRE;
+if (FIRMA) inNombre.value = FIRMA;
 const quien = n => (/^familia /i.test(n) ? "la " : "") + n;
 
 const aviso = document.getElementById("aviso");
@@ -675,10 +678,11 @@ function actualizar() {
   const c = cuantos();
   let si;
   if (!PLURAL) si = "¡Hola Kike! Soy " + n + " y confirmo mi asistencia a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
+  else if (NOMBRE && !FAMILIA) si = "¡Hola Kike! Soy " + n + " y confirmo " + (c > 1 ? "nuestra asistencia (" + c + " personas)" : "mi asistencia (1 persona)") + " a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
   else if (c > 1) si = "¡Hola Kike! Somos " + quien(n) + " y confirmamos nuestra asistencia (" + c + " personas) a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
   else si = (NOMBRE ? "¡Hola Kike! Somos " + quien(n) + " y confirmamos la asistencia de 1 persona" : "¡Hola Kike! Soy " + n + " y confirmo mi asistencia (1 persona)") + " a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
   btnSi.href = wa(si);
-  btnNo.href = wa("¡Hola Kike! " + (PLURAL ? "Somos " + quien(n) : "Soy " + n) +
+  btnNo.href = wa("¡Hola Kike! " + (PLURAL && !(NOMBRE && !FAMILIA) ? "Somos " + quien(n) : "Soy " + n) +
     ". Con mucha pena no podremos acompañarlos en su boda el 6 de marzo. ¡Les deseamos lo mejor!");
 }
 function validar(e) {
