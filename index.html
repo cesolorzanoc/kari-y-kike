@@ -635,6 +635,7 @@ const INVITADOS = {
   "gonzalez-de-anda": ["Familia González De Anda", 2],
   "goretti": ["Querida Goretti", 2, "Goretti"],
   "brenda": ["Querida Brenda", 2, "Brenda"],
+  "fabiola": ["Querida Fabiola", 1, "Fabiola"],
 };
 const limpiar = s => decodeURIComponent(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const clave = limpiar((location.hash || "").replace(/^#/, ""));
@@ -684,7 +685,7 @@ function actualizar() {
   else si = (NOMBRE ? "¡Hola Kike! Somos " + quien(n) + " y confirmamos la asistencia de 1 persona" : "¡Hola Kike! Soy " + n + " y confirmo mi asistencia (1 persona)") + " a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
   btnSi.href = wa(si);
   btnNo.href = wa("¡Hola Kike! " + (PLURAL && !(NOMBRE && !FAMILIA) ? "Somos " + quien(n) : "Soy " + n) +
-    ". Con mucha pena no podremos acompañarlos en su boda el 6 de marzo. ¡Les deseamos lo mejor!");
+    ". Con mucha pena no " + (PLURAL ? "podremos" : "podré") + " acompañarlos en su boda el 6 de marzo. ¡Les deseamos lo mejor!");
 }
 function validar(e) {
   if (!inNombre.value.trim()) { e.preventDefault(); aviso.textContent = "Escribe tu nombre para confirmar."; inNombre.focus(); }
