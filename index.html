@@ -85,6 +85,7 @@ section { padding: 76px 0 0; text-align: center; }
 .fecha-hero { font-size: 20px; letter-spacing: .08em; margin: 0; }
 .lugar-hero { font-style: normal; color: var(--ink-soft); margin: 2px 0 0; }
 .pase-hero { margin: 26px 0 0; font-style: normal; color: var(--ink); }
+.para-quien { margin: 26px 0 -18px; font-size: 19px; letter-spacing: .02em; color: var(--ink); filter: url(#acuarela-texto); }
 .lago-hero { margin: 34px auto 0; width: 100%; max-width: 760px; }
 header + .lago-hero { width: auto; max-width: min(100%, 760px); max-height: 34vh; object-fit: contain; }
 
@@ -290,6 +291,7 @@ footer .lago-hero { margin-top: 26px; }
   .lede, .lugar-hero, .nota, .pie-rsvp { font-size: 14px; }
   .fecha-hero { font-size: 16px; }
   .pase-hero { font-size: 14px; }
+  .para-quien { font-size: 17px; margin-bottom: -20px; }
   .escrito { --k: calc(11.5vw * var(--script-scale) / var(--fs)); }
   .titulo .escrito { --k: calc(9.6vw * var(--script-scale) / var(--fs)); }
   .monograma .escrito { --k: calc(11vw * var(--script-scale) / var(--fs)); }
@@ -490,6 +492,7 @@ footer .lago-hero { margin-top: 26px; }
   <div class="divisor"></div>
   <p class="fecha-hero">Sábado 6 de marzo de 2027</p>
   <p class="lugar-hero">San Pedro Tesistán, Jalisco</p>
+  <p class="para-quien" id="para-quien" hidden></p>
   <p class="pase-hero" id="pase-hero"></p>
 </header>
 <canvas class="lago-hero ilus-pintada" width="1300" height="522" style="width:min(100%,760px,calc(34vh*2.4904))" role="img" aria-label="Acuarela del lago de Chapala al atardecer" data-nombre="lago"></canvas>
@@ -622,41 +625,59 @@ footer .lago-hero { margin-top: 26px; }
 </footer>
 
 <script>
-/* ===== Pases =====
-   Link para una persona:   <url de la invitación>#uno
-   Link para dos personas:  <url de la invitación>#dos
-   Sin nada al final se comporta como pase para una persona. */
+/* ===== Invitados =====
+   Cada familia tiene su link:  https://kikeykari.com/#codigo
+   Para agregar una, copia una línea en INVITADOS: "codigo": ["Nombre como aparece", lugares]
+   También siguen funcionando #uno y #dos (sin nombre). */
 const WHATSAPP = "523314457292";
-const clave = (location.hash || "").replace(/^#/, "").toLowerCase();
-const LUGARES = clave === "dos" ? 2 : 1;
+const INVITADOS = {
+  "ibarra-gonzalez": ["Familia Ibarra González", 2],
+};
+const limpiar = s => decodeURIComponent(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const clave = limpiar((location.hash || "").replace(/^#/, ""));
+const inv = INVITADOS[clave];
+const NOMBRE = inv ? inv[0] : "";
+const LUGARES = inv ? inv[1] : (clave === "dos" ? 2 : 1);
+const PLURAL = LUGARES > 1;
 
 document.getElementById("lugares-num").textContent = LUGARES;
-document.getElementById("pase-hero").textContent =
-  LUGARES === 2 ? "Hemos reservado 2 lugares en su honor." : "Hemos reservado 1 lugar en tu honor.";
+document.getElementById("pase-hero").textContent = PLURAL
+  ? "Hemos reservado " + LUGARES + " lugares en su honor."
+  : "Hemos reservado 1 lugar en tu honor.";
+if (NOMBRE) { const pq = document.getElementById("para-quien"); pq.textContent = NOMBRE; pq.hidden = false; }
 const inNombre = document.getElementById("nombre");
-if (LUGARES === 2) {
-  document.getElementById("opciones").hidden = false;
+if (PLURAL) {
+  const op = document.getElementById("opciones");
+  let html = "";
+  for (let k = LUGARES; k >= 1; k--) {
+    const t = k === 1 ? "Solo iré yo" : (k === LUGARES ? (k === 2 ? "Iremos los dos" : "Iremos los " + k) : "Iremos " + k);
+    html += '<label class="opcion"><input type="radio" name="cuantos" value="' + k + '"' + (k === LUGARES ? " checked" : "") + '><span>' + t + '</span></label>';
+  }
+  op.innerHTML = html;
+  op.hidden = false;
   document.getElementById("nombre-label").textContent = "Sus nombres";
   inNombre.placeholder = "Ej. Ana y Luis";
 }
+if (NOMBRE) inNombre.value = NOMBRE;
+const quien = n => (/^familia /i.test(n) ? "la " : "") + n;
 
 const aviso = document.getElementById("aviso");
 const btnSi = document.getElementById("btn-si");
 const btnNo = document.getElementById("btn-no");
 const wa = t => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
 function cuantos() {
-  if (LUGARES === 1) return 1;
+  if (!PLURAL) return 1;
   return Number(document.querySelector('input[name="cuantos"]:checked').value);
 }
 function actualizar() {
   const n = inNombre.value.trim() || "___";
   const c = cuantos();
   let si;
-  if (LUGARES === 1) si = "¡Hola Kike! Soy " + n + " y confirmo mi asistencia a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
-  else if (c === 2) si = "¡Hola Kike! Somos " + n + " y confirmamos nuestra asistencia (2 personas) a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
-  else si = "¡Hola Kike! Soy " + n + " y confirmo mi asistencia (1 persona) a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
+  if (!PLURAL) si = "¡Hola Kike! Soy " + n + " y confirmo mi asistencia a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
+  else if (c > 1) si = "¡Hola Kike! Somos " + quien(n) + " y confirmamos nuestra asistencia (" + c + " personas) a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
+  else si = (NOMBRE ? "¡Hola Kike! Somos " + quien(n) + " y confirmamos la asistencia de 1 persona" : "¡Hola Kike! Soy " + n + " y confirmo mi asistencia (1 persona)") + " a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
   btnSi.href = wa(si);
-  btnNo.href = wa("¡Hola Kike! " + (LUGARES === 2 ? "Somos " : "Soy ") + n +
+  btnNo.href = wa("¡Hola Kike! " + (PLURAL ? "Somos " + quien(n) : "Soy " + n) +
     ". Con mucha pena no podremos acompañarlos en su boda el 6 de marzo. ¡Les deseamos lo mejor!");
 }
 function validar(e) {
