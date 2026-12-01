@@ -713,7 +713,7 @@ function muestrear(d, paso) {
   return { pts, L };
 }
 const ilusDatos = new Map();
-const DPR = Math.min(2.5, window.devicePixelRatio || 1);
+const DPR = Math.min(2, window.devicePixelRatio || 1);
 function crearLienzo(el, anchos) {
   const [vw, vh] = el.dataset.vb.split(" ").map(Number);
   const [px, py] = el.dataset.pad.split(" ").map(Number);
