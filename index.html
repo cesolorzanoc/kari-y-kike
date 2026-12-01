@@ -681,12 +681,12 @@ function actualizar() {
   const n = inNombre.value.trim() || "___";
   const c = cuantos();
   let si;
-  if (!PLURAL) si = "¡Hola Kike! Soy " + n + " y confirmo mi asistencia a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
-  else if (NOMBRE && !FAMILIA) si = "¡Hola Kike! Soy " + n + " y confirmo " + (c > 1 ? "nuestra asistencia (" + c + " personas)" : "mi asistencia (1 persona)") + " a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
-  else if (c > 1) si = "¡Hola Kike! Somos " + quien(n) + " y confirmamos nuestra asistencia (" + c + " personas) a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
-  else si = (NOMBRE ? "¡Hola Kike! Somos " + quien(n) + " y confirmamos la asistencia de 1 persona" : "¡Hola Kike! Soy " + n + " y confirmo mi asistencia (1 persona)") + " a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
+  if (!PLURAL) si = "Soy " + n + " y confirmo mi asistencia a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
+  else if (NOMBRE && !FAMILIA) si = "Soy " + n + " y confirmo " + (c > 1 ? "nuestra asistencia (" + c + " personas)" : "mi asistencia (1 persona)") + " a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
+  else if (c > 1) si = "Somos " + quien(n) + " y confirmamos nuestra asistencia (" + c + " personas) a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
+  else si = (NOMBRE ? "Somos " + quien(n) + " y confirmamos la asistencia de 1 persona" : "Soy " + n + " y confirmo mi asistencia (1 persona)") + " a la boda de Kari y Kike el sábado 6 de marzo de 2027.";
   btnSi.href = wa(si);
-  btnNo.href = wa("¡Hola Kike! " + (PLURAL && !(NOMBRE && !FAMILIA) ? "Somos " + quien(n) : "Soy " + n) +
+  btnNo.href = wa("" + (PLURAL && !(NOMBRE && !FAMILIA) ? "Somos " + quien(n) : "Soy " + n) +
     ". Con mucha pena no " + (PLURAL ? "podremos" : "podré") + " acompañarlos en su boda el 6 de marzo. ¡Les deseamos lo mejor!");
 }
 function validar(e) {
