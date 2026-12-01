@@ -715,11 +715,28 @@ svgTmp.setAttribute("width", "0"); svgTmp.setAttribute("height", "0");
 svgTmp.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
 document.body.appendChild(svgTmp);
 function muestrear(d, paso) {
+  // Trazos rectos (M/L): se calculan directo, sin pedirle nada al navegador (mucho más rápido en el cel)
+  if (/^[ML0-9.\s-]+$/.test(d)) {
+    const v = d.match(/-?[0-9.]+/g).map(Number), q = [];
+    for (let i = 0; i + 1 < v.length; i += 2) q.push([v[i], v[i + 1]]);
+    const acc = [0];
+    for (let i = 1; i < q.length; i++) acc.push(acc[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+    const L = acc[acc.length - 1], n = Math.max(2, Math.ceil(L / paso)), pts = [];
+    let j = 1;
+    for (let i = 0; i <= n; i++) {
+      const s = L * i / n;
+      while (j < q.length - 1 && acc[j] < s) j++;
+      const a = q[j - 1] || q[0], b = q[j] || q[0], seg = (acc[j] - acc[j - 1]) || 1, f = Math.min(1, Math.max(0, (s - acc[j - 1]) / seg));
+      pts.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+    }
+    return { pts, L };
+  }
+  // Curvas: se toman pocos puntos con el navegador (es lento en el cel) y se rellenan en línea recta
   const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svgTmp.appendChild(p);
-  const L = p.getTotalLength(), n = Math.max(2, Math.ceil(L / paso)), pts = [];
-  for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(L * i / n); pts.push([q.x, q.y]); }
+  const L0 = p.getTotalLength(), n0 = Math.max(2, Math.ceil(L0 / 16)), gruesos = [];
+  for (let i = 0; i <= n0; i++) { const q = p.getPointAtLength(L0 * i / n0); gruesos.push(q.x.toFixed(2) + " " + q.y.toFixed(2)); }
   p.remove();
-  return { pts, L };
+  return muestrear("M" + gruesos.join(" L"), paso);
 }
 const ilusDatos = new Map();
 const DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -918,7 +935,7 @@ function prepararIlus(cv) {
   const d = { cv, ctx: cv.getContext("2d"), o: document.createElement("canvas"), P: 0, listo: false };
   d.o.width = cv.width; d.o.height = cv.height;
   ilusDatos.set(cv, d);
-  Promise.all(["img/" + n + ".webp", "img/" + n + "_boceto.webp", "img/" + n + "_tiempo.png", "img/" + n + "_tiempo_boceto.png"].map(u => u + "?v=18").map(cargarImg)).then(([col, bos, tc, tb]) => {
+  d.cargar = () => { if (d.pedido) return; d.pedido = true; Promise.all(["img/" + n + ".webp", "img/" + n + "_boceto.webp", "img/" + n + "_tiempo.png", "img/" + n + "_tiempo_boceto.png"].map(u => u + "?v=18").map(cargarImg)).then(([col, bos, tc, tb]) => {
     if (!col) return;
     d.col = col; d.bos = bos;
     const leer = im => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
@@ -927,7 +944,7 @@ function prepararIlus(cv) {
       const masc = x.createImageData(c.width, c.height); return { c, x, g, masc }; };
     try { d.mc = leer(tc); d.mb = leer(tb); } catch (e) { d.sinMapa = true; }
     d.listo = true; d.ult = null; pintarIlus(cv, d.P);
-  });
+  }); };
 }
 function mascara(m, k, u) {
   const lut = new Uint8ClampedArray(256);
@@ -959,6 +976,16 @@ function pintarIlus(cv, p) {
   }
 }
 document.querySelectorAll(".ilus-pintada").forEach(prepararIlus);
+// Solo el lago de la portada se prepara al abrir; las demás ilustraciones cuando te acercas a ellas
+(function () {
+  const lista = [...ilusDatos.values()];
+  const lago = document.querySelector("header + .ilus-pintada");
+  lista.forEach(d => { if (d.cv === lago || quieto || !("IntersectionObserver" in window)) d.cargar(); });
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ilusDatos.get(e.target)?.cargar(); io.unobserve(e.target); } }), { rootMargin: "120% 0px" });
+  lista.forEach(d => d.pedido || io.observe(d.cv));
+  setTimeout(() => lista.forEach(d => d.cargar()), 6500);
+})();
 document.querySelectorAll(".ilus-pintada").forEach(s => pintarIlus(s, quieto ? 1 : 0));
 // Portada: el lago se pinta solo al abrir (boceto y luego color)
 (function () {
