@@ -642,6 +642,7 @@ const INVITADOS = {
   "angelo-y-mariana": ["Queridos Angelo y Mariana", 2, "Angelo y Mariana"],
   "juan-gonzalez": ["Querido Sr. Juan González", 1, "Juan González"],
   "paula": ["Querida Paula", 2, "Paula"],
+  "champy-y-angie": ["Querido Champy & Angie", 2, "Champy & Angie"],
 };
 const limpiar = s => decodeURIComponent(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const clave = limpiar((location.hash || "").replace(/^#/, ""));
@@ -649,7 +650,7 @@ const inv = INVITADOS[clave];
 const NOMBRE = inv ? inv[0] : "";
 const LUGARES = inv ? inv[1] : (clave === "dos" ? 2 : 1);
 const FIRMA = inv ? (inv[2] || inv[0]) : "";   // nombre con el que firma la confirmación
-const FAMILIA = /^familia /i.test(FIRMA) || / y /i.test(FIRMA);   // firma en plural ("Somos …")
+const FAMILIA = /^familia /i.test(FIRMA) || / (y|&) /i.test(FIRMA);   // firma en plural ("Somos …")
 const PLURAL = LUGARES > 1;
 
 document.getElementById("lugares-num").textContent = LUGARES;
